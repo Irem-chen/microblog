@@ -1,16 +1,21 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import PostForm from './components/PostForm.vue'
 import PostFeed from './components/PostFeed.vue'
 import { usePostsStore } from './stores/posts'
 
 const store = usePostsStore()
 
-function handleSubmit(content: string) {
-  store.addPost(content)
+onMounted(() => {
+  store.loadPosts()
+})
+
+async function handleSubmit(content: string) {
+  await store.addPost(content)
 }
 
-function handleDelete(id: string) {
-  store.deletePost(id)
+async function handleDelete(id: string) {
+  await store.deletePost(id)
 }
 </script>
 

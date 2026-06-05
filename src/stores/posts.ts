@@ -1,30 +1,34 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { loadPosts, savePosts } from '../utils/storage'
+import { fetchPosts, createPost, deletePost as apiDeletePost } from '../services/api'
 import type { Post } from '../types'
 
 export const usePostsStore = defineStore('posts', () => {
-  const posts = ref<Post[]>(loadPosts())
+  const posts = ref<Post[]>([])
+  const loading = ref(false)
 
   const sortedPosts = computed(() =>
     [...posts.value].sort((a, b) => b.createdAt - a.createdAt)
   )
 
-  function addPost(content: string) {
-    const post: Post = {
-      id: crypto.randomUUID(),
-      content,
-      username: '用户',
-      createdAt: Date.now(),
+  async function loadPosts() {
+    loading.value = true
+    try {
+      posts.value = await fetchPosts()
+    } finally {
+      loading.value = false
     }
+  }
+
+  async function addPost(content: string) {
+    const post = await createPost(content)
     posts.value.push(post)
-    savePosts(posts.value)
   }
 
-  function deletePost(id: string) {
+  async function deletePostById(id: string) {
+    await apiDeletePost(id)
     posts.value = posts.value.filter((p) => p.id !== id)
-    savePosts(posts.value)
   }
 
-  return { posts: sortedPosts, addPost, deletePost }
+  return { posts: sortedPosts, loading, loadPosts, addPost, deletePost: deletePostById }
 })
